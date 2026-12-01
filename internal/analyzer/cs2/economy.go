@@ -8,7 +8,7 @@ import (
 func getValidPlayerCount(players []*common.Player) int {
 	playerCount := 0
 	for _, player := range players {
-		if !player.IsBot && !player.IsUnknown {
+		if !player.IsBot() && !player.IsUnknown() {
 			playerCount++
 		}
 	}
@@ -26,7 +26,7 @@ func computePlayerEconomyType(analyzer *Analyzer, player *common.Player) constan
 		return constants.EconomyTypeEco
 	}
 
-	playerSide := player.Team
+	playerSide := player.Team()
 	minFullEquipmentValue := 4500
 	if playerSide == common.TeamTerrorists {
 		minFullEquipmentValue = 4000

@@ -9,13 +9,13 @@ import (
 )
 
 func (analyzer *Analyzer) registerCoach(player *common.Player, side common.Team) {
-	if player.SteamID64 == 0 {
+	if player.SteamID64() == 0 {
 		return
 	}
 
 	match := analyzer.match
 	for _, coach := range match.Coaches {
-		if coach.SteamID64 == player.SteamID64 {
+		if coach.SteamID64 == player.SteamID64() {
 			return
 		}
 	}
@@ -26,14 +26,14 @@ func (analyzer *Analyzer) registerCoach(player *common.Player, side common.Team)
 	}
 
 	userID := 0
-	if player.UserID <= math.MaxUint16 {
-		userID = player.UserID & 0xff
+	if player.UserID() <= math.MaxUint16 {
+		userID = player.UserID() & 0xff
 	}
 
 	match.Coaches = append(match.Coaches, &Coach{
-		SteamID64:     player.SteamID64,
+		SteamID64:     player.SteamID64(),
 		UserID:        userID,
-		Name:          strings.ReplaceUTF8ByteSequences(player.Name),
+		Name:          strings.ReplaceUTF8ByteSequences(player.Name()),
 		CoachingSide:  constants.Side(side),
 		TeamLetter:    teamLetter,
 		FirstSeenTick: analyzer.currentTick(),

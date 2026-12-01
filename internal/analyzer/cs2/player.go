@@ -64,14 +64,14 @@ func newPlayer(analyzer *Analyzer, currentTeam common.Team, player common.Player
 	color, _ := player.ColorOrErr()
 	rank := player.Rank()
 	userID := 0
-	if player.UserID <= math.MaxUint16 {
-		userID = player.UserID & 0xff
+	if player.UserID() <= math.MaxUint16 {
+		userID = player.UserID() & 0xff
 	}
 
 	newPlayer := &Player{
-		SteamID64:          player.SteamID64,
+		SteamID64:          player.SteamID64(),
 		UserID:             userID,
-		Name:               strings.ReplaceUTF8ByteSequences(player.Name),
+		Name:               strings.ReplaceUTF8ByteSequences(player.Name()),
 		Team:               team,
 		CrosshairShareCode: player.CrosshairCode(),
 		Color:              constants.Color(color),
@@ -88,7 +88,7 @@ func newPlayer(analyzer *Analyzer, currentTeam common.Team, player common.Player
 			activeWeaponProp = pawnEntity.Property("m_pWeaponServices.m_hActiveWeapon")
 		}
 	} else {
-		activeWeaponProp = player.Entity.Property("m_hActiveWeapon")
+		activeWeaponProp = player.Entity().Property("m_hActiveWeapon")
 	}
 	if activeWeaponProp != nil {
 		activeWeaponProp.OnUpdate(func(pv st.PropertyValue) {

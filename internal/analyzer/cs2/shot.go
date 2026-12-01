@@ -43,8 +43,8 @@ func newShot(analyzer *Analyzer, event events.WeaponFire) *Shot {
 			viewPunchAngle = prop.R3Vec()
 		}
 	} else {
-		aimPunchAngle = shooter.Entity.PropertyValueMust("localdata.m_Local.m_aimPunchAngle").R3Vec()
-		viewPunchAngle = shooter.Entity.PropertyValueMust("localdata.m_Local.m_viewPunchAngle").R3Vec()
+		aimPunchAngle = shooter.Entity().PropertyValueMust("localdata.m_Local.m_aimPunchAngle").R3Vec()
+		viewPunchAngle = shooter.Entity().PropertyValueMust("localdata.m_Local.m_viewPunchAngle").R3Vec()
 	}
 
 	velocity := shooter.Velocity()
@@ -59,10 +59,10 @@ func newShot(analyzer *Analyzer, event events.WeaponFire) *Shot {
 		X:                      shooter.Position().X,
 		Y:                      shooter.Position().Y,
 		Z:                      shooter.Position().Z,
-		PlayerName:             shooter.Name,
-		PlayerSteamID64:        shooter.SteamID64,
-		PlayerTeamName:         analyzer.match.Team(constants.Side(shooter.Team)).Name,
-		PlayerSide:             constants.Side(shooter.Team),
+		PlayerName:             shooter.Name(),
+		PlayerSteamID64:        shooter.SteamID64(),
+		PlayerTeamName:         analyzer.match.Team(constants.Side(shooter.Team())).Name,
+		PlayerSide:             constants.Side(shooter.Team()),
 		IsPlayerControllingBot: shooter.IsControllingBot(),
 		PlayerVelocityX:        velocity.X,
 		PlayerVelocityY:        velocity.Y,

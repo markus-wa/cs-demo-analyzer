@@ -13,8 +13,8 @@ func newClutch(analyzer *Analyzer, clutcher *common.Player, side common.Team, op
 		Tick:              analyzer.currentTick(),
 		Side:              constants.Side(side),
 		OpponentCount:     opponentCount,
-		ClutcherName:      clutcher.Name,
-		ClutcherSteamID64: clutcher.SteamID64,
+		ClutcherName:      clutcher.Name(),
+		ClutcherSteamID64: clutcher.SteamID64(),
 		RoundNumber:       analyzer.currentRound.Number,
 		ClutcherSurvived:  true,
 	}

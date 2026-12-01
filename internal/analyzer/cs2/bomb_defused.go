@@ -16,9 +16,9 @@ func newBombDefused(analyzer *Analyzer, event events.BombDefused) *BombDefused {
 		if !player.IsAlive() {
 			continue
 		}
-		if player.Team == common.TeamCounterTerrorists {
+		if player.Team() == common.TeamCounterTerrorists {
 			counterTerroristAliveCount++
-		} else if player.Team == common.TeamTerrorists {
+		} else if player.Team() == common.TeamTerrorists {
 			terroristAliveCount++
 		}
 	}
@@ -27,8 +27,8 @@ func newBombDefused(analyzer *Analyzer, event events.BombDefused) *BombDefused {
 		Frame:                      parser.CurrentFrame(),
 		Tick:                       analyzer.currentTick(),
 		RoundNumber:                analyzer.currentRound.Number,
-		DefuserName:                player.Name,
-		DefuserSteamID64:           player.SteamID64,
+		DefuserName:                player.Name(),
+		DefuserSteamID64:           player.SteamID64(),
 		IsPlayerControllingBot:     player.IsControllingBot(),
 		Site:                       converters.BombsiteToString(event.BombEvent.Site),
 		X:                          player.Position().X,

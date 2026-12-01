@@ -301,11 +301,11 @@ func entityIntProperty(entity *st.Entity, name string) (int, bool) {
 
 func (analyzer *Analyzer) registerPlayer(player *common.Player, teamState *common.TeamState) {
 	match := analyzer.match
-	if _, alreadyExists := match.PlayersBySteamID[player.SteamID64]; alreadyExists {
+	if _, alreadyExists := match.PlayersBySteamID[player.SteamID64()]; alreadyExists {
 		return
 	}
 
-	if player.SteamID64 == 0 || player.Entity == nil {
+	if player.SteamID64() == 0 || player.Entity() == nil {
 		return
 	}
 
@@ -316,7 +316,7 @@ func (analyzer *Analyzer) registerPlayer(player *common.Player, teamState *commo
 		// Quick way to detect coaches for demos coming from providers such as PRACC that put coaches as a real player
 		// visible in the scoreboard and make them dead at the end of round freezetime.
 		// Coaches have an out-of-range color value (> 4), which never occurs for real players (valid range: 0-4).
-		if color, exists := entityIntProperty(player.Entity, "m_iCompTeammateColor"); exists && color > 4 {
+		if color, exists := entityIntProperty(player.Entity(), "m_iCompTeammateColor"); exists && color > 4 {
 			side := common.TeamUnassigned
 			if teamState != nil {
 				side = teamState.Team()
@@ -326,7 +326,7 @@ func (analyzer *Analyzer) registerPlayer(player *common.Player, teamState *commo
 		}
 	}
 
-	if coachingTeam, exists := entityIntProperty(player.Entity, "m_iCoachingTeam"); exists {
+	if coachingTeam, exists := entityIntProperty(player.Entity(), "m_iCoachingTeam"); exists {
 		side := common.Team(coachingTeam)
 		if side == common.TeamCounterTerrorists || side == common.TeamTerrorists {
 			analyzer.registerCoach(player, side)
@@ -348,14 +348,14 @@ func (analyzer *Analyzer) registerPlayer(player *common.Player, teamState *commo
 		return
 	}
 
-	analyzer.removeCoach(player.SteamID64)
+	analyzer.removeCoach(player.SteamID64())
 	newPlayer := newPlayer(analyzer, playerTeam, *player)
-	match.PlayersBySteamID[player.SteamID64] = newPlayer
+	match.PlayersBySteamID[player.SteamID64()] = newPlayer
 }
 
 func (analyzer *Analyzer) registerUnknownPlayers() {
 	for _, player := range analyzer.parser.GameState().Participants().All() {
-		analyzer.registerPlayer(player, player.TeamState)
+		analyzer.registerPlayer(player, player.TeamState())
 	}
 }
 
@@ -383,7 +383,7 @@ func (analyzer *Analyzer) updatePlayersScores() {
 	players := analyzer.parser.GameState().Participants().Playing()
 	for _, playingPlayer := range players {
 		// Ignores 0 values because the initial score is 0 and some sources like ESEA reset it when the match is actually not done.
-		if player, exist := analyzer.match.PlayersBySteamID[playingPlayer.SteamID64]; exist && playingPlayer.Score() != 0 {
+		if player, exist := analyzer.match.PlayersBySteamID[playingPlayer.SteamID64()]; exist && playingPlayer.Score() != 0 {
 			player.Score = playingPlayer.Score()
 			player.MvpCount = playingPlayer.MVPs()
 		}
@@ -395,11 +395,11 @@ func (analyzer *Analyzer) updatePlayersCurrentTeam() {
 	parser := analyzer.parser
 	for _, player := range match.PlayersBySteamID {
 		for _, playingPlayer := range parser.GameState().Participants().Playing() {
-			if playingPlayer.SteamID64 != player.SteamID64 {
+			if playingPlayer.SteamID64() != player.SteamID64 {
 				continue
 			}
 
-			playerTeam := playingPlayer.TeamState.Team()
+			playerTeam := playingPlayer.TeamState().Team()
 			if playerTeam == common.TeamSpectators || playerTeam == common.TeamUnassigned {
 				continue
 			}
@@ -504,7 +504,7 @@ func (analyzer *Analyzer) createPlayersEconomies() {
 
 func (analyzer *Analyzer) computePlayersEconomies() {
 	for _, player := range analyzer.parser.GameState().Participants().Playing() {
-		economy := analyzer.match.GetPlayerEconomyAtRound(player.Name, player.SteamID64, analyzer.currentRound.Number)
+		economy := analyzer.match.GetPlayerEconomyAtRound(player.Name(), player.SteamID64(), analyzer.currentRound.Number)
 		if economy == nil {
 			continue
 		}
@@ -515,7 +515,7 @@ func (analyzer *Analyzer) computePlayersEconomies() {
 
 func (analyzer *Analyzer) createOrUpdatePlayerEconomy(player *common.Player) {
 	match := analyzer.match
-	economy := match.GetPlayerEconomyAtRound(player.Name, player.SteamID64, analyzer.currentRound.Number)
+	economy := match.GetPlayerEconomyAtRound(player.Name(), player.SteamID64(), analyzer.currentRound.Number)
 	if economy == nil {
 		economy = newPlayerEconomy(analyzer, player)
 		match.PlayerEconomies = append(match.PlayerEconomies, economy)
@@ -611,12 +611,12 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 			return
 		}
 
-		chickenDeath := newChickenDeath(analyzer.parser.CurrentFrame(), analyzer.currentTick(), analyzer.currentRound.Number, event.Killer.SteamID64, equipmentToWeaponName[event.Weapon.Type])
+		chickenDeath := newChickenDeath(analyzer.parser.CurrentFrame(), analyzer.currentTick(), analyzer.currentRound.Number, event.Killer.SteamID64(), equipmentToWeaponName[event.Weapon.Type])
 		analyzer.match.ChickenDeaths = append(analyzer.match.ChickenDeaths, chickenDeath)
 	})
 
 	parser.On(func(event events.ItemPickup) {
-		if !analyzer.matchStarted() || event.Player == nil || event.Player.IsBot || !event.Player.IsInBuyZone() {
+		if !analyzer.matchStarted() || event.Player == nil || event.Player.IsBot() || !event.Player.IsInBuyZone() {
 			return
 		}
 
@@ -626,12 +626,12 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 			return
 		}
 
-		isDefaultTerroristsPistol := event.Player.Team == common.TeamTerrorists && weaponType == common.EqGlock
+		isDefaultTerroristsPistol := event.Player.Team() == common.TeamTerrorists && weaponType == common.EqGlock
 		if isDefaultTerroristsPistol {
 			return
 		}
 
-		isDefaultCounterTerroristsPistol := event.Player.Team == common.TeamCounterTerrorists && (weaponType == common.EqUSP || weaponType == common.EqP2000)
+		isDefaultCounterTerroristsPistol := event.Player.Team() == common.TeamCounterTerrorists && (weaponType == common.EqUSP || weaponType == common.EqP2000)
 		if isDefaultCounterTerroristsPistol {
 			return
 		}
@@ -762,11 +762,11 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 
 		var killerSteamID64 uint64
 		if event.Killer != nil {
-			killerSteamID64 = event.Killer.SteamID64
+			killerSteamID64 = event.Killer.SteamID64()
 		}
 		var victimSteamID64 uint64
 		if event.Victim != nil {
-			victimSteamID64 = event.Victim.SteamID64
+			victimSteamID64 = event.Victim.SteamID64()
 		}
 		kill := newKillFromGameEvent(analyzer, event)
 		if kill != nil {
@@ -793,14 +793,14 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 
 		var counterTerroristsAlive []*common.Player
 		for _, player := range parser.GameState().TeamCounterTerrorists().Members() {
-			if player.IsAlive() && victimSteamID64 != player.SteamID64 {
+			if player.IsAlive() && victimSteamID64 != player.SteamID64() {
 				counterTerroristsAlive = append(counterTerroristsAlive, player)
 			}
 		}
 
 		var terroristsAlive []*common.Player
 		for _, player := range parser.GameState().TeamTerrorists().Members() {
-			if player.IsAlive() && victimSteamID64 != player.SteamID64 {
+			if player.IsAlive() && victimSteamID64 != player.SteamID64() {
 				terroristsAlive = append(terroristsAlive, player)
 			}
 		}
@@ -918,7 +918,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 	})
 
 	parser.On(func(event events.PlayerFlashed) {
-		if !analyzer.matchStarted() || event.Player == nil || event.Attacker == nil || event.Player.IsBot {
+		if !analyzer.matchStarted() || event.Player == nil || event.Attacker == nil || event.Player.IsBot() {
 			return
 		}
 
@@ -958,12 +958,12 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 			}
 		}
 
-		lastGrenadeShotExist := analyzer.lastGrenadeThrownByPlayer[thrower.SteamID64]
+		lastGrenadeShotExist := analyzer.lastGrenadeThrownByPlayer[thrower.SteamID64()]
 		if lastGrenadeShotExist == nil {
 			fmt.Println("A projectile throw event occurred whereas its weapon fired event didn't occurred.")
 		} else {
 			lastGrenadeShotExist.ProjectileID = projectile.UniqueID().String()
-			delete(analyzer.lastGrenadeThrownByPlayer, thrower.SteamID64)
+			delete(analyzer.lastGrenadeThrownByPlayer, thrower.SteamID64())
 		}
 	})
 
@@ -1024,7 +1024,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 			return
 		}
 
-		if player, exist := match.PlayersBySteamID[event.Player.SteamID64]; exist {
+		if player, exist := match.PlayersBySteamID[event.Player.SteamID64()]; exist {
 			player.Name = event.NewName
 		}
 	})
@@ -1046,9 +1046,9 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		switch event.NewState {
 		case common.HostageStateBeingUntied:
 			for _, player := range parser.GameState().Participants().Playing() {
-				playerHasNoUntyingInProgress := analyzer.playersUntyingAnHostage[player.SteamID64] == 0
+				playerHasNoUntyingInProgress := analyzer.playersUntyingAnHostage[player.SteamID64()] == 0
 				if player.IsGrabbingHostage() && playerHasNoUntyingInProgress {
-					analyzer.playersUntyingAnHostage[player.SteamID64] = event.Hostage.Entity.ID()
+					analyzer.playersUntyingAnHostage[player.SteamID64()] = event.Hostage.Entity.ID()
 					hostagePickedUpStart := newHostagePickupStart(analyzer, player, event.Hostage)
 					match.HostagePickUpStart = append(match.HostagePickUpStart, hostagePickedUpStart)
 					break
@@ -1056,22 +1056,22 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 			}
 		case common.HostageStateGettingPickedUp:
 			if event.Hostage.Leader() != nil {
-				delete(analyzer.playersUntyingAnHostage, event.Hostage.Leader().SteamID64)
+				delete(analyzer.playersUntyingAnHostage, event.Hostage.Leader().SteamID64())
 				hostagePickedUp := newHostagePickedUp(analyzer, event.Hostage)
 				match.HostagePickedUp = append(match.HostagePickedUp, hostagePickedUp)
 			}
 		case common.HostageStateIdle:
 			// Case when a player started to untie an hostage and cancelled.
 			for _, player := range parser.GameState().Participants().Playing() {
-				playerWasUntyingTheHostage := analyzer.playersUntyingAnHostage[player.SteamID64] == event.Hostage.Entity.ID()
+				playerWasUntyingTheHostage := analyzer.playersUntyingAnHostage[player.SteamID64()] == event.Hostage.Entity.ID()
 				if !player.IsGrabbingHostage() && playerWasUntyingTheHostage {
-					delete(analyzer.playersUntyingAnHostage, player.SteamID64)
+					delete(analyzer.playersUntyingAnHostage, player.SteamID64())
 					break
 				}
 			}
 		case common.HostageStateBeingCarried:
 			if event.Hostage.Leader() != nil {
-				delete(analyzer.playersUntyingAnHostage, event.Hostage.Leader().SteamID64)
+				delete(analyzer.playersUntyingAnHostage, event.Hostage.Leader().SteamID64())
 			}
 		}
 	})
@@ -1102,7 +1102,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		for i := len(match.PlayersBuy) - 1; i >= 0; i-- {
 			buy := match.PlayersBuy[i]
 
-			if buy.PlayerSteamID64 != event.Player.SteamID64 || buy.WeaponName != equipmentToWeaponName[event.Weapon.Type] {
+			if buy.PlayerSteamID64 != event.Player.SteamID64() || buy.WeaponName != equipmentToWeaponName[event.Weapon.Type] {
 				continue
 			}
 
@@ -1140,7 +1140,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 			return
 		}
 
-		player := analyzer.match.PlayersBySteamID[event.Player.SteamID64]
+		player := analyzer.match.PlayersBySteamID[event.Player.SteamID64()]
 		if player == nil {
 			return
 		}

@@ -21,9 +21,9 @@ func newDamageFromGameEvent(analyzer *Analyzer, event events.PlayerHurt) *Damage
 	attackerTeamName := "World"
 	isAttackerControllingBot := false
 	if event.Attacker != nil {
-		attackerSteamID = event.Attacker.SteamID64
-		attackerSide = event.Attacker.Team
-		attackerTeamName = match.Team(constants.Side(event.Attacker.Team)).Name
+		attackerSteamID = event.Attacker.SteamID64()
+		attackerSide = event.Attacker.Team()
+		attackerTeamName = match.Team(constants.Side(event.Attacker.Team())).Name
 		isAttackerControllingBot = event.Attacker.IsControllingBot()
 	}
 
@@ -42,9 +42,9 @@ func newDamageFromGameEvent(analyzer *Analyzer, event events.PlayerHurt) *Damage
 		AttackerSide:             constants.Side(attackerSide),
 		AttackerTeamName:         attackerTeamName,
 		IsAttackerControllingBot: isAttackerControllingBot,
-		VictimSteamID64:          event.Player.SteamID64,
-		VictimSide:               constants.Side(event.Player.Team),
-		VictimTeamName:           match.Team(constants.Side(event.Player.Team)).Name,
+		VictimSteamID64:          event.Player.SteamID64(),
+		VictimSide:               constants.Side(event.Player.Team()),
+		VictimTeamName:           match.Team(constants.Side(event.Player.Team())).Name,
 		WeaponName:               equipmentToWeaponName[event.Weapon.Type],
 		WeaponType:               getEquipmentWeaponType(*event.Weapon),
 		HitGroup:                 constants.HitGroup(event.HitGroup),

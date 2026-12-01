@@ -80,9 +80,7 @@ func newPlayerPosition(analyzer *Analyzer, player *common.Player) *PlayerPositio
 	hasBomb := false
 	current := &analyzer.playerWeaponsScratch
 	current.reset()
-	// Player.Inventory is Player.Weapons() without copying the map to a slice first, this runs for every player on
-	// every frame.
-	for _, weapon := range player.Inventory {
+	for _, weapon := range player.Weapons() {
 		weaponName := equipmentToWeaponName[weapon.Type]
 		// Weird bug encountered with a demo from 2017.
 		// Player's weapons may contains duplicates, add it only if it has not been added yet.
@@ -137,8 +135,8 @@ func newPlayerPosition(analyzer *Analyzer, player *common.Player) *PlayerPositio
 		Frame:                  parser.CurrentFrame(),
 		Tick:                   analyzer.currentTick(),
 		RoundNumber:            analyzer.currentRound.Number,
-		Name:                   player.Name,
-		SteamID64:              player.SteamID64,
+		Name:                   player.Name(),
+		SteamID64:              player.SteamID64(),
 		IsAlive:                player.IsAlive(),
 		X:                      position.X,
 		Y:                      position.Y,
@@ -146,7 +144,7 @@ func newPlayerPosition(analyzer *Analyzer, player *common.Player) *PlayerPositio
 		Yaw:                    player.ViewDirectionX(),
 		Pitch:                  player.ViewDirectionY(),
 		FlashDurationRemaining: player.FlashDurationTimeRemaining().Seconds(),
-		Side:                   constants.Side(player.Team),
+		Side:                   constants.Side(player.Team()),
 		Money:                  player.Money(),
 		Health:                 player.Health(),
 		Armor:                  player.Armor(),
@@ -156,8 +154,8 @@ func newPlayerPosition(analyzer *Analyzer, player *common.Player) *PlayerPositio
 		IsDucking:              player.IsDucking(),
 		IsAirborne:             player.IsAirborne(),
 		IsScoping:              player.IsScoped(),
-		IsDefusing:             player.IsDefusing,
-		IsPlanting:             player.IsPlanting,
+		IsDefusing:             player.IsDefusing(),
+		IsPlanting:             player.IsPlanting(),
 		IsGrabbingHostage:      player.IsGrabbingHostage(),
 		ActiveWeaponName:       activeWeapon,
 		Equipments:             weapons.equipments,

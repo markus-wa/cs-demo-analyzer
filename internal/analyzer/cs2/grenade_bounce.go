@@ -31,7 +31,7 @@ func newGrenadeBounceFromProjectile(analyzer *Analyzer, projectile *common.Grena
 	velocity := thrower.Velocity()
 
 	parser := analyzer.parser
-	throwerTeam := thrower.Team
+	throwerTeam := thrower.Team()
 	return &GrenadeBounce{
 		Frame:            parser.CurrentFrame(),
 		Tick:             analyzer.currentTick(),
@@ -42,8 +42,8 @@ func newGrenadeBounceFromProjectile(analyzer *Analyzer, projectile *common.Grena
 		X:                projectile.Position().X,
 		Y:                projectile.Position().Y,
 		Z:                projectile.Position().Z,
-		ThrowerSteamID64: thrower.SteamID64,
-		ThrowerName:      thrower.Name,
+		ThrowerSteamID64: thrower.SteamID64(),
+		ThrowerName:      thrower.Name(),
 		ThrowerSide:      constants.Side(throwerTeam),
 		ThrowerTeamName:  analyzer.match.Team(constants.Side(throwerTeam)).Name,
 		ThrowerVelocityX: velocity.X,

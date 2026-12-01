@@ -26,7 +26,7 @@ func newGrenadePositionFromProjectile(analyzer *Analyzer, projectile *common.Gre
 	velocity := thrower.Velocity()
 
 	parser := analyzer.parser
-	throwerTeam := thrower.Team
+	throwerTeam := thrower.Team()
 	return &GrenadePosition{
 		Frame:            parser.CurrentFrame(),
 		Tick:             analyzer.currentTick(),
@@ -37,8 +37,8 @@ func newGrenadePositionFromProjectile(analyzer *Analyzer, projectile *common.Gre
 		X:                projectile.Position().X,
 		Y:                projectile.Position().Y,
 		Z:                projectile.Position().Z,
-		ThrowerSteamID64: thrower.SteamID64,
-		ThrowerName:      thrower.Name,
+		ThrowerSteamID64: thrower.SteamID64(),
+		ThrowerName:      thrower.Name(),
 		ThrowerSide:      constants.Side(throwerTeam),
 		ThrowerTeamName:  analyzer.match.Team(constants.Side(throwerTeam)).Name,
 		ThrowerVelocityX: velocity.X,
