@@ -17,9 +17,9 @@ func newShot(analyzer *Analyzer, event events.WeaponFire) *Shot {
 	var weaponEntity *st.Entity
 	activeWeapon := shooter.ActiveWeapon()
 	if activeWeapon != nil {
-		weaponEntity = activeWeapon.Entity
-	} else if event.Weapon.Entity != nil {
-		weaponEntity = event.Weapon.Entity
+		weaponEntity = activeWeapon.Entity()
+	} else if event.Weapon.Entity() != nil {
+		weaponEntity = event.Weapon.Entity()
 	}
 
 	var recoilIndex float32
@@ -53,7 +53,7 @@ func newShot(analyzer *Analyzer, event events.WeaponFire) *Shot {
 		Frame:                  analyzer.parser.CurrentFrame(),
 		Tick:                   analyzer.currentTick(),
 		RoundNumber:            analyzer.currentRound.Number,
-		WeaponName:             equipmentToWeaponName[event.Weapon.Type],
+		WeaponName:             equipmentToWeaponName[event.Weapon.Type()],
 		WeaponID:               event.Weapon.UniqueID().String(),
 		ProjectileID:           noProjectileID,
 		X:                      shooter.Position().X,

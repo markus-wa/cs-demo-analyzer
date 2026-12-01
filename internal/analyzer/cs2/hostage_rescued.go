@@ -13,7 +13,7 @@ func newHostageRescued(analyzer *Analyzer, hostage *common.Hostage) *HostageResc
 		RoundNumber:            analyzer.currentRound.Number,
 		PlayerSteamID64:        hostage.Leader().SteamID64(),
 		IsPlayerControllingBot: hostage.Leader().IsControllingBot(),
-		HostageEntityId:        hostage.Entity.ID(),
+		HostageEntityId:        hostage.Entity().ID(),
 		X:                      hostage.Position().X,
 		Y:                      hostage.Position().Y,
 		Z:                      hostage.Position().Z,

@@ -17,12 +17,12 @@ func findGrenadeProjectileID(analyzer *Analyzer, grenadeUniqueID common.UniqueID
 	bestDistance := -1.0
 	bestEntityID := -1
 	for _, projectile := range analyzer.parser.GameState().GrenadeProjectiles() {
-		if projectile.WeaponInstance.UniqueID() != grenadeUniqueID {
+		if projectile.WeaponInstance().UniqueID() != grenadeUniqueID {
 			continue
 		}
 
 		distance := projectile.Position().Sub(eventPosition).Norm2()
-		entityID := projectile.Entity.ID()
+		entityID := projectile.Entity().ID()
 		isCloser := bestDistance == -1 || distance < bestDistance
 		// On an exact distance tie either projectile is an equally valid match, so prefer the lower entity ID
 		// to keep the result deterministic regardless of iteration order.

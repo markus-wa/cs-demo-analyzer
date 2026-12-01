@@ -81,14 +81,14 @@ func newPlayerPosition(analyzer *Analyzer, player *common.Player) *PlayerPositio
 	current := &analyzer.playerWeaponsScratch
 	current.reset()
 	for _, weapon := range player.Weapons() {
-		weaponName := equipmentToWeaponName[weapon.Type]
+		weaponName := equipmentToWeaponName[weapon.Type()]
 		// Weird bug encountered with a demo from 2017.
 		// Player's weapons may contains duplicates, add it only if it has not been added yet.
 		switch weapon.Class() {
 		case common.EqClassEquipment:
 			current.equipments = slice.AppendIfNotInSlice(current.equipments, weaponName)
 		case common.EqClassGrenade:
-			if weapon.Type == common.EqFlash {
+			if weapon.Type() == common.EqFlash {
 				flashbangCount := player.FlashbangCount()
 				for i := uint64(0); i < flashbangCount; i++ {
 					current.grenades = append(current.grenades, constants.WeaponFlashbang)
@@ -106,7 +106,7 @@ func newPlayerPosition(analyzer *Analyzer, player *common.Player) *PlayerPositio
 			current.heavy = slice.AppendIfNotInSlice(current.heavy, weaponName)
 		}
 
-		if weapon.Type == common.EqBomb {
+		if weapon.Type() == common.EqBomb {
 			hasBomb = true
 		}
 	}
@@ -126,7 +126,7 @@ func newPlayerPosition(analyzer *Analyzer, player *common.Player) *PlayerPositio
 
 	activeWeapon := constants.WeaponUnknown
 	if player.ActiveWeapon() != nil {
-		activeWeapon = equipmentToWeaponName[player.ActiveWeapon().Type]
+		activeWeapon = equipmentToWeaponName[player.ActiveWeapon().Type()]
 	}
 
 	position := player.Position()

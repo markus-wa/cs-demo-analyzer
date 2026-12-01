@@ -16,7 +16,7 @@ func newPlayerBuy(analyzer *Analyzer, event events.ItemPickup) *PlayerBuy {
 		PlayerSteamID64: event.Player.SteamID64(),
 		PlayerName:      event.Player.Name(),
 		PlayerSide:      constants.Side(event.Player.Team()),
-		WeaponName:      equipmentToWeaponName[event.Weapon.Type],
+		WeaponName:      equipmentToWeaponName[event.Weapon.Type()],
 		WeaponType:      getEquipmentWeaponType(*event.Weapon),
 		WeaponUniqueID:  event.Weapon.UniqueID().String(),
 	}

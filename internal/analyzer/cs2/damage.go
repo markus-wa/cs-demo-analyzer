@@ -45,7 +45,7 @@ func newDamageFromGameEvent(analyzer *Analyzer, event events.PlayerHurt) *Damage
 		VictimSteamID64:          event.Player.SteamID64(),
 		VictimSide:               constants.Side(event.Player.Team()),
 		VictimTeamName:           match.Team(constants.Side(event.Player.Team())).Name,
-		WeaponName:               equipmentToWeaponName[event.Weapon.Type],
+		WeaponName:               equipmentToWeaponName[event.Weapon.Type()],
 		WeaponType:               getEquipmentWeaponType(*event.Weapon),
 		HitGroup:                 constants.HitGroup(event.HitGroup),
 		WeaponUniqueID:           event.Weapon.UniqueID().String(),

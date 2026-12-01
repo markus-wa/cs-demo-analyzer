@@ -611,7 +611,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 			return
 		}
 
-		chickenDeath := newChickenDeath(analyzer.parser.CurrentFrame(), analyzer.currentTick(), analyzer.currentRound.Number, event.Killer.SteamID64(), equipmentToWeaponName[event.Weapon.Type])
+		chickenDeath := newChickenDeath(analyzer.parser.CurrentFrame(), analyzer.currentTick(), analyzer.currentRound.Number, event.Killer.SteamID64(), equipmentToWeaponName[event.Weapon.Type()])
 		analyzer.match.ChickenDeaths = append(analyzer.match.ChickenDeaths, chickenDeath)
 	})
 
@@ -620,7 +620,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 			return
 		}
 
-		weaponType := event.Weapon.Type
+		weaponType := event.Weapon.Type()
 		isNotBuyableWeapon := weaponType == common.EqKnife || weaponType == common.EqBomb || weaponType == common.EqUnknown || weaponType == common.EqWorld
 		if isNotBuyableWeapon {
 			return
@@ -948,10 +948,10 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 			return
 		}
 
-		thrower := projectile.Thrower
+		thrower := projectile.Thrower()
 		if thrower == nil {
 			fmt.Println("Thrower nil in grenade projectile throw event, falling back to owner")
-			thrower = projectile.WeaponInstance.Owner
+			thrower = projectile.WeaponInstance().Owner()
 			if thrower == nil {
 				fmt.Println("Owner nil in grenade projectile throw event")
 				return
@@ -1048,7 +1048,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 			for _, player := range parser.GameState().Participants().Playing() {
 				playerHasNoUntyingInProgress := analyzer.playersUntyingAnHostage[player.SteamID64()] == 0
 				if player.IsGrabbingHostage() && playerHasNoUntyingInProgress {
-					analyzer.playersUntyingAnHostage[player.SteamID64()] = event.Hostage.Entity.ID()
+					analyzer.playersUntyingAnHostage[player.SteamID64()] = event.Hostage.Entity().ID()
 					hostagePickedUpStart := newHostagePickupStart(analyzer, player, event.Hostage)
 					match.HostagePickUpStart = append(match.HostagePickUpStart, hostagePickedUpStart)
 					break
@@ -1063,7 +1063,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		case common.HostageStateIdle:
 			// Case when a player started to untie an hostage and cancelled.
 			for _, player := range parser.GameState().Participants().Playing() {
-				playerWasUntyingTheHostage := analyzer.playersUntyingAnHostage[player.SteamID64()] == event.Hostage.Entity.ID()
+				playerWasUntyingTheHostage := analyzer.playersUntyingAnHostage[player.SteamID64()] == event.Hostage.Entity().ID()
 				if !player.IsGrabbingHostage() && playerWasUntyingTheHostage {
 					delete(analyzer.playersUntyingAnHostage, player.SteamID64())
 					break
@@ -1102,7 +1102,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		for i := len(match.PlayersBuy) - 1; i >= 0; i-- {
 			buy := match.PlayersBuy[i]
 
-			if buy.PlayerSteamID64 != event.Player.SteamID64() || buy.WeaponName != equipmentToWeaponName[event.Weapon.Type] {
+			if buy.PlayerSteamID64 != event.Player.SteamID64() || buy.WeaponName != equipmentToWeaponName[event.Weapon.Type()] {
 				continue
 			}
 

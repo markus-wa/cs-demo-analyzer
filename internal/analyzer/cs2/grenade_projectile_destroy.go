@@ -13,15 +13,15 @@ func newGrenadeProjectileDestroyFromProjectile(analyzer *Analyzer, projectile *c
 		return nil
 	}
 
-	thrower := projectile.Thrower
+	thrower := projectile.Thrower()
 	if thrower == nil {
 		fmt.Println("Thrower nil in grenade projectile destroy creation, falling back to owner")
-		if projectile.WeaponInstance == nil {
+		if projectile.WeaponInstance() == nil {
 			fmt.Println("Projectile weapon instance nil in grenade projectile destroy creation")
 			return nil
 		}
 
-		thrower = projectile.WeaponInstance.Owner
+		thrower = projectile.WeaponInstance().Owner()
 		if thrower == nil {
 			fmt.Println("Owner nil in grenade projectile destroy creation")
 			return nil
@@ -36,9 +36,9 @@ func newGrenadeProjectileDestroyFromProjectile(analyzer *Analyzer, projectile *c
 		Frame:            parser.CurrentFrame(),
 		Tick:             analyzer.currentTick(),
 		RoundNumber:      analyzer.currentRound.Number,
-		GrenadeID:        projectile.WeaponInstance.UniqueID().String(),
+		GrenadeID:        projectile.WeaponInstance().UniqueID().String(),
 		ProjectileID:     projectile.UniqueID().String(),
-		GrenadeName:      equipmentToWeaponName[projectile.WeaponInstance.Type],
+		GrenadeName:      equipmentToWeaponName[projectile.WeaponInstance().Type()],
 		X:                projectile.Position().X,
 		Y:                projectile.Position().Y,
 		Z:                projectile.Position().Z,

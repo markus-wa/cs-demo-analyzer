@@ -24,9 +24,9 @@ func newInfernoPositionFromInferno(analyzer *Analyzer, inferno *common.Inferno) 
 		UniqueID:         inferno.UniqueID().String(),
 		ThrowerSteamID64: thrower.SteamID64(),
 		ThrowerName:      thrower.Name(),
-		X:                inferno.Entity.Position().X,
-		Y:                inferno.Entity.Position().Y,
-		Z:                inferno.Entity.Position().Z,
+		X:                inferno.Entity().Position().X,
+		Y:                inferno.Entity().Position().Y,
+		Z:                inferno.Entity().Position().Z,
 		ConvexHull2D:     analyzer.infernoConvexHull2D(inferno),
 	}
 }

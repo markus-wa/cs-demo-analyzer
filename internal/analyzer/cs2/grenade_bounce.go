@@ -13,15 +13,15 @@ func newGrenadeBounceFromProjectile(analyzer *Analyzer, projectile *common.Grena
 		return nil
 	}
 
-	if projectile.WeaponInstance == nil {
+	if projectile.WeaponInstance() == nil {
 		fmt.Println("Projectile weapon instance nil in grenade projectile bounce event")
 		return nil
 	}
 
-	thrower := projectile.Thrower
+	thrower := projectile.Thrower()
 	if thrower == nil {
 		fmt.Println("Thrower nil in grenade projectile bounce event, falling back to owner")
-		thrower = projectile.WeaponInstance.Owner
+		thrower = projectile.WeaponInstance().Owner()
 		if thrower == nil {
 			fmt.Println("Owner nil in grenade projectile bounce event")
 			return nil
@@ -36,9 +36,9 @@ func newGrenadeBounceFromProjectile(analyzer *Analyzer, projectile *common.Grena
 		Frame:            parser.CurrentFrame(),
 		Tick:             analyzer.currentTick(),
 		RoundNumber:      analyzer.currentRound.Number,
-		GrenadeID:        projectile.WeaponInstance.UniqueID().String(),
+		GrenadeID:        projectile.WeaponInstance().UniqueID().String(),
 		ProjectileID:     projectile.UniqueID().String(),
-		GrenadeName:      equipmentToWeaponName[projectile.WeaponInstance.Type],
+		GrenadeName:      equipmentToWeaponName[projectile.WeaponInstance().Type()],
 		X:                projectile.Position().X,
 		Y:                projectile.Position().Y,
 		Z:                projectile.Position().Z,

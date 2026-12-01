@@ -18,7 +18,7 @@ func newHostagePositionFromHostage(analyzer *Analyzer, hostage *common.Hostage) 
 		Z:           hostage.Position().Z,
 		State:       constants.HostageState(hostage.State()),
 	}
-	modelaccess.SetHostageEntity(position, hostage.Entity.ID(), hostage.Entity.SerialNum())
+	modelaccess.SetHostageEntity(position, hostage.Entity().ID(), hostage.Entity().SerialNum())
 
 	return position
 }

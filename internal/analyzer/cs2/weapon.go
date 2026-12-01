@@ -6,7 +6,7 @@ import (
 )
 
 func getEquipmentWeaponType(equipment common.Equipment) constants.WeaponType {
-	switch equipment.Type {
+	switch equipment.Type() {
 	case common.EqCZ, common.EqDeagle, common.EqDualBerettas, common.EqFiveSeven, common.EqGlock, common.EqP2000, common.EqP250, common.EqRevolver, common.EqTec9, common.EqUSP:
 		return constants.WeaponTypePistol
 	case common.EqAK47, common.EqAUG, common.EqFamas, common.EqGalil, common.EqM4A1, common.EqM4A4, common.EqSG553:

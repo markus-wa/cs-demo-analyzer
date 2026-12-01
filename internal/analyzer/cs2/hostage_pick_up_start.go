@@ -13,7 +13,7 @@ func newHostagePickupStart(analyzer *Analyzer, player *common.Player, hostage *c
 		RoundNumber:            analyzer.currentRound.Number,
 		PlayerSteamID64:        player.SteamID64(),
 		IsPlayerControllingBot: player.IsControllingBot(),
-		HostageEntityId:        hostage.Entity.ID(),
+		HostageEntityId:        hostage.Entity().ID(),
 		X:                      hostage.Position().X,
 		Y:                      hostage.Position().Y,
 		Z:                      hostage.Position().Z,

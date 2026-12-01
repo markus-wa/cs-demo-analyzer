@@ -108,7 +108,7 @@ func newKillFromGameEvent(analyzer *Analyzer, event events.Kill) *Kill {
 		AssisterTeamName:         assisterTeamName,
 		IsHeadshot:               event.IsHeadshot,
 		PenetratedObjects:        event.PenetratedObjects,
-		WeaponName:               equipmentToWeaponName[event.Weapon.Type],
+		WeaponName:               equipmentToWeaponName[event.Weapon.Type()],
 		WeaponType:               getEquipmentWeaponType(*event.Weapon),
 		IsKillerControllingBot:   isKillerControllingBot,
 		IsVictimControllingBot:   event.Victim.IsControllingBot(),
