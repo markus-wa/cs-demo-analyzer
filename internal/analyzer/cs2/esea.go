@@ -3,6 +3,7 @@ package cs2
 import (
 	"fmt"
 	"github.com/akiver/cs-demo-analyzer/internal/modelaccess"
+	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs"
 
 	"github.com/akiver/cs-demo-analyzer/pkg/api/constants"
 	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/common"
@@ -44,7 +45,7 @@ func createEseaAnalyzer(analyzer *Analyzer) {
 		analyzer.updatePlayersScores()
 	}
 
-	parser.RegisterEventHandler(func(event events.MatchStart) {
+	demoinfocs.On(parser, func(event events.MatchStart) {
 		analyzer.registerUnknownPlayers()
 		currentTick := analyzer.currentTick()
 
@@ -82,7 +83,7 @@ func createEseaAnalyzer(analyzer *Analyzer) {
 		lastMatchStartTick = currentTick
 	})
 
-	parser.RegisterEventHandler(func(event events.RoundStart) {
+	demoinfocs.On(parser, func(event events.RoundStart) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -91,7 +92,7 @@ func createEseaAnalyzer(analyzer *Analyzer) {
 		analyzer.createRound()
 	})
 
-	parser.RegisterEventHandler(func(event events.RoundFreezetimeChanged) {
+	demoinfocs.On(parser, func(event events.RoundFreezetimeChanged) {
 		freezetimeEnded := !event.NewIsFreezetime
 		if freezetimeEnded {
 			analyzer.currentRound.FreezeTimeEndTick = analyzer.currentTick()
@@ -100,7 +101,7 @@ func createEseaAnalyzer(analyzer *Analyzer) {
 		}
 	})
 
-	parser.RegisterEventHandler(func(events.DataTablesParsed) {
+	demoinfocs.On(parser, func(events.DataTablesParsed) {
 		parser.ServerClasses().FindByName("CCSGameRulesProxy").OnEntityCreated(func(entity *sendtables.Entity) {
 			gameRestartProp := entity.Property("cs_gamerules_data.m_bGameRestart")
 			if gameRestartProp == nil {

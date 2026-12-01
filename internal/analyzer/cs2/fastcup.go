@@ -1,6 +1,7 @@
 package cs2
 
 import (
+	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs"
 	events "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/events"
 	st "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/sendtables"
 )
@@ -13,7 +14,7 @@ func createFastcupAnalyzer(analyzer *Analyzer) {
 		return matchStarted
 	}
 
-	parser.RegisterEventHandler(func(events.DataTablesParsed) {
+	demoinfocs.On(parser, func(events.DataTablesParsed) {
 		parser.ServerClasses().FindByName("CCSGameRulesProxy").OnEntityCreated(func(entity *st.Entity) {
 			// Match start detection - the match really starts when:
 			// 1. The warmup period is over
@@ -39,13 +40,13 @@ func createFastcupAnalyzer(analyzer *Analyzer) {
 		})
 	})
 
-	parser.RegisterEventHandler(analyzer.defaultRoundFreezetimeChangedHandler)
+	demoinfocs.On(parser, analyzer.defaultRoundFreezetimeChangedHandler)
 
-	parser.RegisterEventHandler(analyzer.defaultRoundStartHandler)
+	demoinfocs.On(parser, analyzer.defaultRoundStartHandler)
 
-	parser.RegisterEventHandler(analyzer.defaultRoundEndOfficiallyHandler)
+	demoinfocs.On(parser, analyzer.defaultRoundEndOfficiallyHandler)
 
-	parser.RegisterEventHandler(func(event events.AnnouncementWinPanelMatch) {
+	demoinfocs.On(parser, func(event events.AnnouncementWinPanelMatch) {
 		analyzer.updatePlayersScores()
 		matchStarted = false
 	})

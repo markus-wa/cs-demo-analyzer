@@ -3,6 +3,7 @@ package cs2
 import (
 	"github.com/akiver/cs-demo-analyzer/internal/modelaccess"
 	"github.com/akiver/cs-demo-analyzer/pkg/api/constants"
+	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs"
 	events "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/events"
 	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/msg"
 )
@@ -12,18 +13,18 @@ func createValveAnalyzer(analyzer *Analyzer) {
 	match := analyzer.match
 	analyzer.matchStarted = parser.GameState().IsMatchStarted
 
-	parser.RegisterNetMessageHandler(func(srvInfo *msg.CSVCMsg_ServerInfo) {
+	demoinfocs.OnNetMessage(parser, func(srvInfo *msg.CSVCMsg_ServerInfo) {
 		modelaccess.SetGameModeStr(match, constants.GameModeStr(srvInfo.GameSessionConfig.GetGamemode()))
 	})
 
-	parser.RegisterEventHandler(func(event events.MatchStart) {
+	demoinfocs.On(parser, func(event events.MatchStart) {
 		currentRound := analyzer.currentRound
 		currentRound.StartFrame = parser.CurrentFrame()
 		currentRound.StartTick = analyzer.currentTick()
 		analyzer.updateTeamNames()
 	})
 
-	parser.RegisterEventHandler(func(event events.MatchStartedChanged) {
+	demoinfocs.On(parser, func(event events.MatchStartedChanged) {
 		isMatchStarted := !event.OldIsStarted && event.NewIsStarted
 		if isMatchStarted {
 			currentRound := analyzer.currentRound
@@ -32,15 +33,15 @@ func createValveAnalyzer(analyzer *Analyzer) {
 		}
 	})
 
-	parser.RegisterEventHandler(func(event events.GameHalfEnded) {
+	demoinfocs.On(parser, func(event events.GameHalfEnded) {
 		analyzer.isFirstRoundOfHalf = true
 	})
 
-	parser.RegisterEventHandler(analyzer.defaultRoundFreezetimeChangedHandler)
+	demoinfocs.On(parser, analyzer.defaultRoundFreezetimeChangedHandler)
 
-	parser.RegisterEventHandler(analyzer.defaultRoundStartHandler)
+	demoinfocs.On(parser, analyzer.defaultRoundStartHandler)
 
-	parser.RegisterEventHandler(analyzer.defaultRoundEndOfficiallyHandler)
+	demoinfocs.On(parser, analyzer.defaultRoundEndOfficiallyHandler)
 
-	parser.RegisterEventHandler(analyzer.defaultAnnouncementWinPanelMatchHandler)
+	demoinfocs.On(parser, analyzer.defaultAnnouncementWinPanelMatchHandler)
 }

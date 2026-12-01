@@ -3,6 +3,7 @@ package cs2
 import (
 	"github.com/akiver/cs-demo-analyzer/internal/modelaccess"
 	"github.com/akiver/cs-demo-analyzer/pkg/api/constants"
+	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs"
 	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/common"
 	events "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/events"
 	sendtables "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/sendtables"
@@ -22,7 +23,7 @@ func createMatchZyAnalyzer(analyzer *Analyzer) {
 		return matchStarted
 	}
 
-	parser.RegisterEventHandler(func(events.DataTablesParsed) {
+	demoinfocs.On(parser, func(events.DataTablesParsed) {
 		serverClasses := parser.ServerClasses()
 		serverClasses.FindByName("CCSTeam").OnEntityCreated(func(entity *sendtables.Entity) {
 			entity.Property("m_szClanTeamname").OnUpdate(func(value sendtables.PropertyValue) {
@@ -66,7 +67,7 @@ func createMatchZyAnalyzer(analyzer *Analyzer) {
 			})
 		})
 
-		parser.RegisterEventHandler(func(event events.MatchStartedChanged) {
+		demoinfocs.On(parser, func(event events.MatchStartedChanged) {
 			analyzer.registerUnknownPlayers()
 			matchStarted = event.NewIsStarted
 			if matchStarted {
@@ -79,7 +80,7 @@ func createMatchZyAnalyzer(analyzer *Analyzer) {
 			}
 		})
 
-		parser.RegisterEventHandler(func(event events.RoundFreezetimeChanged) {
+		demoinfocs.On(parser, func(event events.RoundFreezetimeChanged) {
 			if !analyzer.matchStarted() || gameEndTick == analyzer.currentTick() {
 				return
 			}
@@ -97,7 +98,7 @@ func createMatchZyAnalyzer(analyzer *Analyzer) {
 		})
 	})
 
-	parser.RegisterEventHandler(func(event events.RoundStart) {
+	demoinfocs.On(parser, func(event events.RoundStart) {
 		if !analyzer.matchStarted() || analyzer.currentTick() == 0 || len(match.Rounds) == 0 {
 			return
 		}
@@ -105,7 +106,7 @@ func createMatchZyAnalyzer(analyzer *Analyzer) {
 		analyzer.createRound()
 	})
 
-	parser.RegisterEventHandler(analyzer.defaultRoundEndOfficiallyHandler)
+	demoinfocs.On(parser, analyzer.defaultRoundEndOfficiallyHandler)
 
-	parser.RegisterEventHandler(analyzer.defaultAnnouncementWinPanelMatchHandler)
+	demoinfocs.On(parser, analyzer.defaultAnnouncementWinPanelMatchHandler)
 }

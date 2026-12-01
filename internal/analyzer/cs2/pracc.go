@@ -3,6 +3,7 @@ package cs2
 import (
 	"github.com/akiver/cs-demo-analyzer/internal/modelaccess"
 	"github.com/akiver/cs-demo-analyzer/pkg/api/constants"
+	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs"
 )
 
 func createPraccAnalyzer(analyzer *Analyzer) {
@@ -15,8 +16,8 @@ func createPraccAnalyzer(analyzer *Analyzer) {
 		return matchStarted
 	}
 
-	parser.RegisterEventHandler(analyzer.defaultRoundStartHandler)
-	parser.RegisterEventHandler(analyzer.defaultRoundFreezetimeChangedHandler)
-	parser.RegisterEventHandler(analyzer.defaultRoundEndOfficiallyHandler)
-	parser.RegisterEventHandler(analyzer.defaultAnnouncementWinPanelMatchHandler)
+	demoinfocs.On(parser, analyzer.defaultRoundStartHandler)
+	demoinfocs.On(parser, analyzer.defaultRoundFreezetimeChangedHandler)
+	demoinfocs.On(parser, analyzer.defaultRoundEndOfficiallyHandler)
+	demoinfocs.On(parser, analyzer.defaultAnnouncementWinPanelMatchHandler)
 }
