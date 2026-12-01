@@ -1,7 +1,6 @@
 package cs2
 
 import (
-	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs"
 	events "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/events"
 )
 
@@ -13,18 +12,18 @@ func createEsplayAnalyzer(analyzer *Analyzer) {
 		return matchStarted
 	}
 
-	demoinfocs.On(parser, func(event events.MatchStartedChanged) {
+	parser.On(func(event events.MatchStartedChanged) {
 		matchStarted = event.NewIsStarted
 		if matchStarted {
 			analyzer.processMatchStart()
 		}
 	})
 
-	demoinfocs.On(parser, analyzer.defaultRoundFreezetimeChangedHandler)
+	parser.On(analyzer.defaultRoundFreezetimeChangedHandler)
 
-	demoinfocs.On(parser, analyzer.defaultRoundStartHandler)
+	parser.On(analyzer.defaultRoundStartHandler)
 
-	demoinfocs.On(parser, analyzer.defaultRoundEndOfficiallyHandler)
+	parser.On(analyzer.defaultRoundEndOfficiallyHandler)
 
-	demoinfocs.On(parser, analyzer.defaultAnnouncementWinPanelMatchHandler)
+	parser.On(analyzer.defaultAnnouncementWinPanelMatchHandler)
 }

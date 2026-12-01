@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/akiver/cs-demo-analyzer/internal/modelaccess"
-	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs"
 	"io"
 	"slices"
 	"strconv"
@@ -205,7 +204,7 @@ func Analyze(file io.Reader, demo *d.Demo, source constants.DemoSource, includeP
 	// Playback info for CS2 demos lives in the CDemoFileInfo message at the end of the demo.
 	// demoinfocs v5+ no longer exposes the header, so capture the message ourselves.
 	var fileInfo *msg.CDemoFileInfo
-	demoinfocs.OnNetMessage(parser, func(m *msg.CDemoFileInfo) {
+	parser.OnNetMessage(func(m *msg.CDemoFileInfo) {
 		fileInfo = m
 	})
 
@@ -567,23 +566,23 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 	parser := analyzer.parser
 	match := analyzer.match
 
-	demoinfocs.On(parser, func(event events.TickRateInfoAvailable) {
+	parser.On(func(event events.TickRateInfoAvailable) {
 		match.TickRate = parser.TickRate()
 	})
 
-	demoinfocs.On(parser, func(event events.POVRecordingPlayerDetected) {
+	parser.On(func(event events.POVRecordingPlayerDetected) {
 		match.Type = "POV"
 	})
 
-	demoinfocs.On(parser, func(event events.PlayerTeamChange) {
+	parser.On(func(event events.PlayerTeamChange) {
 		analyzer.registerPlayer(event.Player, event.NewTeamState)
 	})
 
-	demoinfocs.On(parser, func(event events.RoundStart) {
+	parser.On(func(event events.RoundStart) {
 		analyzer.registerUnknownPlayers()
 	})
 
-	demoinfocs.On(parser, func(event events.ConVarsUpdated) {
+	parser.On(func(event events.ConVarsUpdated) {
 		for varName, varValue := range event.UpdatedConVars {
 			switch varName {
 			case "mp_buytime":
@@ -602,7 +601,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.OtherDeath) {
+	parser.On(func(event events.OtherDeath) {
 		if event.OtherType != "chicken" {
 			return
 		}
@@ -616,7 +615,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		analyzer.match.ChickenDeaths = append(analyzer.match.ChickenDeaths, chickenDeath)
 	})
 
-	demoinfocs.On(parser, func(event events.ItemPickup) {
+	parser.On(func(event events.ItemPickup) {
 		if !analyzer.matchStarted() || event.Player == nil || event.Player.IsBot || !event.Player.IsInBuyZone() {
 			return
 		}
@@ -652,7 +651,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		match.PlayersBuy = append(match.PlayersBuy, newPlayerBuy(analyzer, event))
 	})
 
-	demoinfocs.On(parser, func(event events.PlayerHurt) {
+	parser.On(func(event events.PlayerHurt) {
 		if !analyzer.matchStarted() || event.Player == nil {
 			return
 		}
@@ -663,7 +662,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.FrameDone) {
+	parser.On(func(event events.FrameDone) {
 		shouldComputeEconomy := analyzer.lastFreezeTimeEndTick != -1 && analyzer.secondsHasPassedSinceTick(equipmentValueDelaySeconds, analyzer.lastFreezeTimeEndTick)
 		if shouldComputeEconomy {
 			analyzer.computePlayersEconomies()
@@ -673,7 +672,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 	})
 
 	if includePositions {
-		demoinfocs.On(parser, func(event events.FrameDone) {
+		parser.On(func(event events.FrameDone) {
 			if !analyzer.matchStarted() {
 				return
 			}
@@ -714,12 +713,12 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 			}
 		})
 
-		demoinfocs.On(parser, func(event events.InfernoExpired) {
+		parser.On(func(event events.InfernoExpired) {
 			delete(analyzer.infernoHulls, event.Inferno.UniqueID())
 		})
 	}
 
-	demoinfocs.On(parser, func(event events.RoundEnd) {
+	parser.On(func(event events.RoundEnd) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -729,7 +728,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 	})
 
 	missingGameEventDescriptorsWarnCount := 0
-	demoinfocs.On(parser, func(event events.ParserWarn) {
+	parser.On(func(event events.ParserWarn) {
 		fmt.Println(event)
 		if event.Type != events.WarnTypeGameEventBeforeDescriptors {
 			return
@@ -747,7 +746,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.RoundEndOfficial) {
+	parser.On(func(event events.RoundEndOfficial) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -756,7 +755,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		analyzer.currentRound.EndOfficiallyTick = analyzer.currentTick()
 	})
 
-	demoinfocs.On(parser, func(event events.Kill) {
+	parser.On(func(event events.Kill) {
 		if !analyzer.matchStarted() || parser.GameState().IsFreezetimePeriod() {
 			return
 		}
@@ -842,7 +841,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.HeExplode) {
+	parser.On(func(event events.HeExplode) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -853,7 +852,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.WeaponFire) {
+	parser.On(func(event events.WeaponFire) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -870,7 +869,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		match.Shots = append(match.Shots, shot)
 	})
 
-	demoinfocs.On(parser, func(event events.BombPlanted) {
+	parser.On(func(event events.BombPlanted) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -881,7 +880,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		match.BombsPlanted = append(match.BombsPlanted, bombPlanted)
 	})
 
-	demoinfocs.On(parser, func(event events.BombDefused) {
+	parser.On(func(event events.BombDefused) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -891,7 +890,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		analyzer.currentRound.EndReason = constants.RoundEndReasonBombDefused
 	})
 
-	demoinfocs.On(parser, func(event events.BombExplode) {
+	parser.On(func(event events.BombExplode) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -900,7 +899,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		match.BombsExploded = append(match.BombsExploded, bombExploded)
 	})
 
-	demoinfocs.On(parser, func(event events.BombPlantBegin) {
+	parser.On(func(event events.BombPlantBegin) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -909,7 +908,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		match.BombsPlantStart = append(match.BombsPlantStart, bombPlantStart)
 	})
 
-	demoinfocs.On(parser, func(event events.BombDefuseStart) {
+	parser.On(func(event events.BombDefuseStart) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -918,7 +917,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		match.BombsDefuseStart = append(match.BombsDefuseStart, bombDefuseStart)
 	})
 
-	demoinfocs.On(parser, func(event events.PlayerFlashed) {
+	parser.On(func(event events.PlayerFlashed) {
 		if !analyzer.matchStarted() || event.Player == nil || event.Attacker == nil || event.Player.IsBot {
 			return
 		}
@@ -927,7 +926,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		match.PlayersFlashed = append(match.PlayersFlashed, playerFlashed)
 	})
 
-	demoinfocs.On(parser, func(event events.FlashExplode) {
+	parser.On(func(event events.FlashExplode) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -938,7 +937,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.GrenadeProjectileThrow) {
+	parser.On(func(event events.GrenadeProjectileThrow) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -968,7 +967,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.GrenadeProjectileBounce) {
+	parser.On(func(event events.GrenadeProjectileBounce) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -979,7 +978,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.GrenadeProjectileDestroy) {
+	parser.On(func(event events.GrenadeProjectileDestroy) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -990,7 +989,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.DecoyStart) {
+	parser.On(func(event events.DecoyStart) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -1001,7 +1000,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.SmokeStart) {
+	parser.On(func(event events.SmokeStart) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -1012,7 +1011,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.ScoreUpdated) {
+	parser.On(func(event events.ScoreUpdated) {
 		// Update players score when a team's score has been updated to handle the last kill of a match.
 		// The AnnouncementWinPanelMatch event is triggered before ScoreUpdated and we can't use the Kill event because
 		// the player's score at this point is the current player's score (before the kill).
@@ -1020,7 +1019,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 	})
 
 	// Players may be renamed after they have been registered, e.g. CS2 names come from the player controller.
-	demoinfocs.On(parser, func(event events.PlayerNameChange) {
+	parser.On(func(event events.PlayerNameChange) {
 		if event.Player == nil {
 			return
 		}
@@ -1030,7 +1029,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.RankUpdate) {
+	parser.On(func(event events.RankUpdate) {
 		match.IsRanked = true
 		if player, exist := match.PlayersBySteamID[event.SteamID64()]; exist {
 			player.Rank = event.RankNew
@@ -1039,7 +1038,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.HostageStateChanged) {
+	parser.On(func(event events.HostageStateChanged) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -1077,7 +1076,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.HostageRescued) {
+	parser.On(func(event events.HostageRescued) {
 		if !analyzer.matchStarted() || event.Hostage.Leader() == nil {
 			return
 		}
@@ -1086,7 +1085,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		match.HostageRescued = append(match.HostageRescued, hostageRescued)
 	})
 
-	demoinfocs.On(parser, func(event events.RoundMVPAnnouncement) {
+	parser.On(func(event events.RoundMVPAnnouncement) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -1094,7 +1093,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		analyzer.updatePlayersScores()
 	})
 
-	demoinfocs.On(parser, func(event events.ItemRefund) {
+	parser.On(func(event events.ItemRefund) {
 		if !analyzer.matchStarted() {
 			return
 		}
@@ -1115,11 +1114,11 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.OvertimeNumberChanged) {
+	parser.On(func(event events.OvertimeNumberChanged) {
 		match.OvertimeCount = event.NewCount
 	})
 
-	demoinfocs.On(parser, func(event events.ChatMessage) {
+	parser.On(func(event events.ChatMessage) {
 		if event.Sender == nil {
 			return
 		}
@@ -1136,7 +1135,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 	}
 
 	// CS2 only
-	demoinfocs.On(parser, func(event events.PlayerButtonsStateUpdate) {
+	parser.On(func(event events.PlayerButtonsStateUpdate) {
 		if !analyzer.matchStarted() || event.Player == nil {
 			return
 		}
@@ -1159,7 +1158,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.ConVarsUpdated) {
+	parser.On(func(event events.ConVarsUpdated) {
 		for conVarName, conVarValue := range event.UpdatedConVars {
 			if conVarName == "game_type" {
 				match.GameType = constants.GameType(converters.StringToInt(conVarValue))
@@ -1169,7 +1168,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.DataTablesParsed) {
+	parser.On(func(event events.DataTablesParsed) {
 		serverClasses := parser.ServerClasses()
 		serverClasses.FindByName("CChicken").OnEntityCreated(func(entity *st.Entity) {
 			analyzer.chickenCount++
@@ -1188,7 +1187,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 
 		// We don't use the event TeamSideSwitch to detect teams switch because it's triggered several times at the same tick with POV demos.
 		var currentGamePhase common.GamePhase = common.GamePhaseInit
-		demoinfocs.On(parser, func(event events.GamePhaseChanged) {
+		parser.On(func(event events.GamePhaseChanged) {
 			if !analyzer.matchStarted() {
 				return
 			}

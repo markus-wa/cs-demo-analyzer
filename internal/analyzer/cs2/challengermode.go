@@ -3,7 +3,6 @@ package cs2
 import (
 	"github.com/akiver/cs-demo-analyzer/internal/modelaccess"
 	"github.com/akiver/cs-demo-analyzer/pkg/api/constants"
-	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs"
 	events "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/events"
 )
 
@@ -17,20 +16,20 @@ func createChallengermodeAnalyzer(analyzer *Analyzer) {
 		return matchStarted
 	}
 
-	demoinfocs.On(parser, func(event events.MatchStartedChanged) {
+	parser.On(func(event events.MatchStartedChanged) {
 		if !event.OldIsStarted && event.NewIsStarted && !analyzer.isKnifeRound() {
 			matchStarted = true
 			analyzer.processMatchStart()
 		}
 	})
 
-	demoinfocs.On(parser, analyzer.defaultRoundFreezetimeChangedHandler)
+	parser.On(analyzer.defaultRoundFreezetimeChangedHandler)
 
-	demoinfocs.On(parser, analyzer.defaultRoundStartHandler)
+	parser.On(analyzer.defaultRoundStartHandler)
 
-	demoinfocs.On(parser, analyzer.defaultRoundEndOfficiallyHandler)
+	parser.On(analyzer.defaultRoundEndOfficiallyHandler)
 
-	demoinfocs.On(parser, func(event events.AnnouncementWinPanelMatch) {
+	parser.On(func(event events.AnnouncementWinPanelMatch) {
 		analyzer.updatePlayersScores()
 		matchStarted = false
 	})

@@ -3,7 +3,6 @@ package cs2
 import (
 	"github.com/akiver/cs-demo-analyzer/internal/modelaccess"
 	"github.com/akiver/cs-demo-analyzer/pkg/api/constants"
-	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs"
 	events "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/events"
 	st "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/sendtables"
 )
@@ -19,7 +18,7 @@ func createRenownAnalyzer(analyzer *Analyzer) {
 		return matchStarted
 	}
 
-	demoinfocs.On(parser, func(events.DataTablesParsed) {
+	parser.On(func(events.DataTablesParsed) {
 		parser.ServerClasses().FindByName("CCSGameRulesProxy").OnEntityCreated(func(entity *st.Entity) {
 			entity.Property("m_pGameRules.m_bTechnicalTimeOut").OnUpdate(func(val st.PropertyValue) {
 				isGamePaused = val.BoolVal()
@@ -27,24 +26,24 @@ func createRenownAnalyzer(analyzer *Analyzer) {
 		})
 	})
 
-	demoinfocs.On(parser, func(event events.PlayerConnect) {
+	parser.On(func(event events.PlayerConnect) {
 		if isGamePaused {
 			analyzer.createOrUpdatePlayerEconomy(event.Player)
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.MatchStartedChanged) {
+	parser.On(func(event events.MatchStartedChanged) {
 		matchStarted = event.NewIsStarted
 		if matchStarted {
 			analyzer.processMatchStart()
 		}
 	})
 
-	demoinfocs.On(parser, analyzer.defaultRoundFreezetimeChangedHandler)
+	parser.On(analyzer.defaultRoundFreezetimeChangedHandler)
 
-	demoinfocs.On(parser, analyzer.defaultRoundStartHandler)
+	parser.On(analyzer.defaultRoundStartHandler)
 
-	demoinfocs.On(parser, analyzer.defaultRoundEndOfficiallyHandler)
+	parser.On(analyzer.defaultRoundEndOfficiallyHandler)
 
-	demoinfocs.On(parser, analyzer.defaultAnnouncementWinPanelMatchHandler)
+	parser.On(analyzer.defaultAnnouncementWinPanelMatchHandler)
 }

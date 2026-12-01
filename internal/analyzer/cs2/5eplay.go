@@ -1,7 +1,6 @@
 package cs2
 
 import (
-	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs"
 	events "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/events"
 	st "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/sendtables"
 )
@@ -14,7 +13,7 @@ func createFiveEPlayAnalyzer(analyzer *Analyzer) {
 		return isMatchStarted
 	}
 
-	demoinfocs.On(parser, func(event events.IsWarmupPeriodChanged) {
+	parser.On(func(event events.IsWarmupPeriodChanged) {
 		// Match start detection - if there is a knife round the detection will be done with the m_bGameRestart prop.
 		if event.OldIsWarmupPeriod && !event.NewIsWarmupPeriod {
 			isKnifeRound := false
@@ -34,7 +33,7 @@ func createFiveEPlayAnalyzer(analyzer *Analyzer) {
 		}
 	})
 
-	demoinfocs.On(parser, func(events.DataTablesParsed) {
+	parser.On(func(events.DataTablesParsed) {
 		parser.ServerClasses().FindByName("CCSGameRulesProxy").OnEntityCreated(func(entity *st.Entity) {
 			// Match start detection when there was a knife round - the game really starts after a restart.
 			var gameRestartProp *st.Property
@@ -55,24 +54,24 @@ func createFiveEPlayAnalyzer(analyzer *Analyzer) {
 		})
 	})
 
-	demoinfocs.On(parser, func(event events.GameHalfEnded) {
+	parser.On(func(event events.GameHalfEnded) {
 		analyzer.isFirstRoundOfHalf = true
 	})
 
-	demoinfocs.On(parser, analyzer.defaultRoundFreezetimeChangedHandler)
+	parser.On(analyzer.defaultRoundFreezetimeChangedHandler)
 
-	demoinfocs.On(parser, analyzer.defaultRoundStartHandler)
+	parser.On(analyzer.defaultRoundStartHandler)
 
-	demoinfocs.On(parser, analyzer.defaultRoundEndOfficiallyHandler)
+	parser.On(analyzer.defaultRoundEndOfficiallyHandler)
 
-	demoinfocs.On(parser, func(event events.MatchStartedChanged) {
+	parser.On(func(event events.MatchStartedChanged) {
 		// Match end detection
 		if isMatchStarted && !event.NewIsStarted {
 			isMatchStarted = false
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.AnnouncementWinPanelMatch) {
+	parser.On(func(event events.AnnouncementWinPanelMatch) {
 		analyzer.updatePlayersScores()
 		isMatchStarted = false
 	})

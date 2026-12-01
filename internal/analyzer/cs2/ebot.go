@@ -3,7 +3,6 @@ package cs2
 import (
 	"fmt"
 	"github.com/akiver/cs-demo-analyzer/internal/modelaccess"
-	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs"
 	"strings"
 
 	s "github.com/akiver/cs-demo-analyzer/internal/strings"
@@ -36,7 +35,7 @@ func createEbotAnalyzer(analyzer *Analyzer) {
 		currentRound.FreezeTimeEndTick = -1
 	}
 
-	demoinfocs.On(parser, func(event events.SayText) {
+	parser.On(func(event events.SayText) {
 		if analyzer.currentRound.Number > 1 {
 			return
 		}
@@ -60,7 +59,7 @@ func createEbotAnalyzer(analyzer *Analyzer) {
 		}
 	})
 
-	demoinfocs.On(parser, func(events.DataTablesParsed) {
+	parser.On(func(events.DataTablesParsed) {
 		parser.ServerClasses().FindByName("CCSTeam").OnEntityCreated(func(entity *sendtables.Entity) {
 			// Detects possible teams switch after the end of a knife round (!switch command).
 			// If the teams are not switched (!stay command) the following players prop of the team entity doesn't change.
@@ -90,7 +89,7 @@ func createEbotAnalyzer(analyzer *Analyzer) {
 			}
 		})
 
-		demoinfocs.On(parser, func(event events.MatchStartedChanged) {
+		parser.On(func(event events.MatchStartedChanged) {
 			analyzer.registerUnknownPlayers()
 			matchStarted = event.NewIsStarted
 			if matchStarted && !matchStartDetected {
@@ -118,7 +117,7 @@ func createEbotAnalyzer(analyzer *Analyzer) {
 			}
 		})
 
-		demoinfocs.On(parser, func(event events.RoundFreezetimeChanged) {
+		parser.On(func(event events.RoundFreezetimeChanged) {
 			if !analyzer.matchStarted() {
 				return
 			}
@@ -135,7 +134,7 @@ func createEbotAnalyzer(analyzer *Analyzer) {
 		})
 	})
 
-	demoinfocs.On(parser, func(event events.RoundStart) {
+	parser.On(func(event events.RoundStart) {
 		isBackupRestoration := analyzer.currentTick() == lastRoundEndTick
 		if isBackupRestoration {
 			matchStarted = true
@@ -150,7 +149,7 @@ func createEbotAnalyzer(analyzer *Analyzer) {
 		analyzer.createRound()
 	})
 
-	demoinfocs.On(parser, func(event events.RoundEnd) {
+	parser.On(func(event events.RoundEnd) {
 		lastRoundEndTick = analyzer.currentTick()
 
 		knifeKillCount := 0
@@ -173,7 +172,7 @@ func createEbotAnalyzer(analyzer *Analyzer) {
 		}
 	})
 
-	demoinfocs.On(parser, func(event events.RoundEndOfficial) {
+	parser.On(func(event events.RoundEndOfficial) {
 		lastMatchRoundOfficiallyEndTick = analyzer.currentTick()
 		if !analyzer.matchStarted() {
 			return
@@ -187,5 +186,5 @@ func createEbotAnalyzer(analyzer *Analyzer) {
 		match.Rounds = append(match.Rounds, analyzer.currentRound)
 	})
 
-	demoinfocs.On(parser, analyzer.defaultAnnouncementWinPanelMatchHandler)
+	parser.On(analyzer.defaultAnnouncementWinPanelMatchHandler)
 }
