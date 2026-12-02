@@ -30,7 +30,7 @@ func createFastcupAnalyzer(analyzer *Analyzer) {
 					return
 				}
 
-				playersCanBuy := !val.BoolVal()
+				playersCanBuy := !val.Bool()
 				if playersCanBuy && !analyzer.matchStarted() {
 					matchStarted = true
 					analyzer.processMatchStart()

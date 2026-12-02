@@ -1241,7 +1241,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 				}
 
 				siteNumber := siteProp.Value().Int()
-				site := events.BomsiteUnknown
+				site := events.BombsiteUnknown
 				if siteNumber == 0 {
 					site = events.BombsiteA
 				} else if siteNumber == 1 {
@@ -1250,11 +1250,11 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 
 				var defuser *common.Player
 				defuserProp.OnUpdate(func(val st.PropertyValue) {
-					defuser = parser.GameState().Participants().FindByHandle64(uint64(val.Int()))
+					defuser = parser.GameState().Participants().FindByControllerHandle(uint64(val.Int()))
 				})
 
 				bombEntity.Property("m_bBombDefused").OnUpdate(func(val st.PropertyValue) {
-					isDefused := val.BoolVal()
+					isDefused := val.Bool()
 					if !isDefused {
 						return
 					}
@@ -1267,7 +1267,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 					}
 
 					bombDefused := newBombDefused(analyzer, events.BombDefused{
-						BombEvent: events.BombEvent{
+						BombEventBase: events.BombEventBase{
 							Player: defuser,
 							Site:   site,
 						},
@@ -1353,7 +1353,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 				} else {
 					// Old demos
 					entity.Property("m_pGameRules.m_bMatchAbortedDueToPlayerBan").OnUpdate(func(val st.PropertyValue) {
-						analyzer.match.HasVacLiveBan = val.BoolVal()
+						analyzer.match.HasVacLiveBan = val.Bool()
 					})
 				}
 			}

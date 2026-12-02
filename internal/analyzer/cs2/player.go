@@ -61,7 +61,7 @@ func newPlayer(analyzer *Analyzer, currentTeam common.Team, player common.Player
 		team = analyzer.match.TeamB
 	}
 
-	color, _ := player.ColorOrErr()
+	color, _ := player.Color()
 	rank := player.Rank()
 	userID := 0
 	if player.UserID() <= math.MaxUint16 {

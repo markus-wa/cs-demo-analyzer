@@ -43,8 +43,8 @@ func newShot(analyzer *Analyzer, event events.WeaponFire) *Shot {
 			viewPunchAngle = prop.R3Vec()
 		}
 	} else {
-		aimPunchAngle = shooter.Entity().PropertyValueMust("localdata.m_Local.m_aimPunchAngle").R3Vec()
-		viewPunchAngle = shooter.Entity().PropertyValueMust("localdata.m_Local.m_viewPunchAngle").R3Vec()
+		aimPunchAngle = shooter.Entity().MustPropertyValue("localdata.m_Local.m_aimPunchAngle").R3Vec()
+		viewPunchAngle = shooter.Entity().MustPropertyValue("localdata.m_Local.m_viewPunchAngle").R3Vec()
 	}
 
 	velocity := shooter.Velocity()

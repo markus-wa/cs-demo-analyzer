@@ -21,7 +21,7 @@ func createRenownAnalyzer(analyzer *Analyzer) {
 	parser.On(func(events.DataTablesParsed) {
 		parser.ServerClasses().FindByName("CCSGameRulesProxy").OnEntityCreated(func(entity *st.Entity) {
 			entity.Property("m_pGameRules.m_bTechnicalTimeOut").OnUpdate(func(val st.PropertyValue) {
-				isGamePaused = val.BoolVal()
+				isGamePaused = val.Bool()
 			})
 		})
 	})

@@ -107,7 +107,7 @@ func createEseaAnalyzer(analyzer *Analyzer) {
 				gameRestartProp = entity.Property("m_pGameRules.m_bGameRestart")
 			}
 			gameRestartProp.OnUpdate(func(value sendtables.PropertyValue) {
-				isRestarting := value.BoolVal()
+				isRestarting := value.Bool()
 				if isRestarting && matchStarted {
 					matchStarted = false
 					if len(match.Rounds) > 1 {

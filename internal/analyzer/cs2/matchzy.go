@@ -33,12 +33,12 @@ func createMatchZyAnalyzer(analyzer *Analyzer) {
 		serverClasses.FindByName("CCSGameRulesProxy").OnEntityCreated(func(entity *sendtables.Entity) {
 			entity.Property("m_pGameRules.m_eRoundEndReason").OnUpdate(func(value sendtables.PropertyValue) {
 				if value.Int() == int(events.RoundEndReasonDraw) {
-					roundEndWinnerTeam := entity.PropertyValueMust("m_pGameRules.m_iRoundEndWinnerTeam").Int()
+					roundEndWinnerTeam := entity.MustPropertyValue("m_pGameRules.m_iRoundEndWinnerTeam").Int()
 					if roundEndWinnerTeam == int(common.TeamSpectators) {
 						// backup restore, the match is now paused, the match will resume when m_bMatchWaitingForResume is set to false
 						matchStarted = false
 						isPausedDueToBackupRestore = true
-						roundPlayedCount := entity.PropertyValueMust("m_pGameRules.m_totalRoundsPlayed").Int()
+						roundPlayedCount := entity.MustPropertyValue("m_pGameRules.m_totalRoundsPlayed").Int()
 						if roundPlayedCount == 0 {
 							analyzer.reset()
 						} else {
@@ -50,7 +50,7 @@ func createMatchZyAnalyzer(analyzer *Analyzer) {
 
 			entity.Property("m_pGameRules.m_bMatchWaitingForResume").OnUpdate(func(value sendtables.PropertyValue) {
 				// Resume the match when the backup restore is done
-				if isPausedDueToBackupRestore && !value.BoolVal() {
+				if isPausedDueToBackupRestore && !value.Bool() {
 					matchStarted = true
 					isPausedDueToBackupRestore = false
 					currentRound := analyzer.currentRound

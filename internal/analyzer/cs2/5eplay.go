@@ -44,7 +44,7 @@ func createFiveEPlayAnalyzer(analyzer *Analyzer) {
 			}
 
 			gameRestartProp.OnUpdate(func(val st.PropertyValue) {
-				newIsRestarting := val.BoolVal()
+				newIsRestarting := val.Bool()
 				if isRestarting && !newIsRestarting {
 					isMatchStarted = true
 					analyzer.processMatchStart()
