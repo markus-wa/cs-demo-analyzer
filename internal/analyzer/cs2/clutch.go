@@ -2,7 +2,7 @@ package cs2
 
 import (
 	"github.com/akiver/cs-demo-analyzer/pkg/api/constants"
-	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/common"
+	common "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/cs"
 )
 
 func newClutch(analyzer *Analyzer, clutcher *common.Player, side common.Team, opponentCount int) *Clutch {

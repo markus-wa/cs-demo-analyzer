@@ -1,7 +1,7 @@
 package cs2
 
 import (
-	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/common"
+	common "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/cs"
 )
 
 func newHostagePickupStart(analyzer *Analyzer, player *common.Player, hostage *common.Hostage) *HostagePickUpStart {

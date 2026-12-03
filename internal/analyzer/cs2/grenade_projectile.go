@@ -2,7 +2,7 @@ package cs2
 
 import (
 	"github.com/golang/geo/r3"
-	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/common"
+	common "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/cs"
 )
 
 // noProjectileID is used when a shot or a grenade event can't be linked to a projectile.
