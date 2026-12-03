@@ -22,7 +22,6 @@ import (
 	common "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/cs"
 	events "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/events"
 	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/msg"
-	"github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/option"
 	st "github.com/markus-wa/demoinfocs-golang/v6/pkg/demoinfocs/sendtables"
 )
 
@@ -107,11 +106,11 @@ func sortedEntityIDs[T any](scratch []int, entities map[int]T) []int {
 func Analyze(file io.Reader, demo *d.Demo, source constants.DemoSource, includePositions bool) (*Match, error) {
 	parser := dem.NewParser(
 		file,
-		option.NetMessageDecryptionKey(demo.NetMessageDecryptionPublicKey),
-		option.DisableMimicSource1Events(demo.Type == constants.DemoTypePOV),
+		dem.WithNetMessageDecryptionKey(demo.NetMessageDecryptionPublicKey),
+		dem.WithDisableMimicSource1Events(demo.Type == constants.DemoTypePOV),
 		// Older CS2 demos don't network the players velocity, it's derived from their positions which must be tracked
 		// before the first Player.Velocity() call, otherwise it returns 0.
-		option.EagerVelocityTracking(true),
+		dem.WithEagerVelocityTracking(true),
 	)
 	defer parser.Close()
 
