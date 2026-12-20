@@ -1249,7 +1249,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 
 				var defuser *common.Player
 				defuserProp.OnUpdate(func(val st.PropertyValue) {
-					defuser = parser.GameState().Participants().FindByControllerHandle(uint64(val.Int()))
+					defuser = parser.GameState().Participants().FindByControllerHandle(st.Handle(val.Int()))
 				})
 
 				bombEntity.Property("m_bBombDefused").OnUpdate(func(val st.PropertyValue) {
