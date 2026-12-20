@@ -16,7 +16,7 @@ func newBombExploded(analyzer *Analyzer, event events.BombExplode) *BombExploded
 		PlanterName:            player.Name(),
 		PlanterSteamID64:       player.SteamID64(),
 		IsPlayerControllingBot: player.IsControllingBot(),
-		Site:                   converters.BombsiteToString(event.BombEventBase.Site),
+		Site:                   converters.BombsiteToString(event.Site),
 		X:                      analyzer.bombPlantPosition.X,
 		Y:                      analyzer.bombPlantPosition.Y,
 		Z:                      analyzer.bombPlantPosition.Z,

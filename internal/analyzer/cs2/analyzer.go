@@ -651,7 +651,7 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 	})
 
 	parser.On(func(event events.PlayerHurt) {
-		if !analyzer.matchStarted() || event.Player == nil {
+		if !analyzer.matchStarted() || event.Victim == nil {
 			return
 		}
 
@@ -1266,10 +1266,8 @@ func (analyzer *Analyzer) registerCommonHandlers(includePositions bool) {
 					}
 
 					bombDefused := newBombDefused(analyzer, events.BombDefused{
-						BombEventBase: events.BombEventBase{
-							Player: defuser,
-							Site:   site,
-						},
+						BombEventBase: events.BombEventBase{Player: defuser},
+						Site:          site,
 					})
 					match.BombsDefused = append(match.BombsDefused, bombDefused)
 					analyzer.currentRound.EndReason = constants.RoundEndReasonBombDefused

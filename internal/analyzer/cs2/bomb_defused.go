@@ -30,7 +30,7 @@ func newBombDefused(analyzer *Analyzer, event events.BombDefused) *BombDefused {
 		DefuserName:                player.Name(),
 		DefuserSteamID64:           player.SteamID64(),
 		IsPlayerControllingBot:     player.IsControllingBot(),
-		Site:                       converters.BombsiteToString(event.BombEventBase.Site),
+		Site:                       converters.BombsiteToString(event.Site),
 		X:                          player.Position().X,
 		Y:                          player.Position().Y,
 		Z:                          player.Position().Z,

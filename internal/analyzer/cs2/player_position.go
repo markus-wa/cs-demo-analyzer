@@ -143,7 +143,7 @@ func newPlayerPosition(analyzer *Analyzer, player *common.Player) *PlayerPositio
 		Z:                      position.Z,
 		Yaw:                    player.ViewDirectionX(),
 		Pitch:                  player.ViewDirectionY(),
-		FlashDurationRemaining: player.FlashDurationTimeRemaining().Seconds(),
+		FlashDurationRemaining: player.FlashDurationRemaining().Seconds(),
 		Side:                   constants.Side(player.Team()),
 		Money:                  player.Money(),
 		Health:                 player.Health(),
