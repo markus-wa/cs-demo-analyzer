@@ -240628,7 +240628,7 @@
       "weaponName": "AWP",
       "weaponType": "sniper",
       "weaponUniqueId": "redacted",
-      "hasRefunded": false
+      "hasRefunded": true
     },
     {
       "tick": 156485,
